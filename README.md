@@ -1,6 +1,6 @@
 # SOS Emergency Alert System
 
-A responsive Flask application for managing trusted emergency contacts and sending SOS SMS messages with an optional GPS location. The project uses PostgreSQL, Flask-Login, Flask-WTF CSRF protection, Flask-Bcrypt, Twilio, and OpenStreetMap.
+A responsive full-stack Flask application that sends emergency SMS alerts to registered contacts with optional GPS location, date, and time. It includes secure login, contact management, alert history, and an administrator dashboard, using PostgreSQL, Flask-Login, Flask-WTF CSRF protection, Flask-Bcrypt, Twilio, and OpenStreetMap.
 
 > **Important:** This application is not a replacement for local emergency services. SMS delivery depends on mobile coverage, valid Twilio configuration, account status, and recipient carrier filtering. It cannot guarantee that help will arrive. Test the service with consenting contacts before relying on it.
 
