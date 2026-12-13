@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | SOS.SAFE{% endblock %}
+{% block content %}
+<section class="dashboard-section container">
+  <div class="page-heading d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+    <div><p class="eyebrow">YOUR SAFETY AT A GLANCE</p><h1>Welcome, {{ current_user.full_name.split()[0] }}.</h1><p>Keep your safety network up to date and ready.</p></div>
+    <a class="btn btn-outline-light rounded-pill" href="{{ url_for('contacts.list_contacts') }}"><i class="fa-solid fa-user-plus me-2"></i>Manage contacts</a>
+  </div>
+  <div class="dashboard-stats row g-3">
+    <div class="col-6 col-xl-3"><article class="metric-card"><span class="metric-icon purple"><i class="fa-solid fa-users"></i></span><span class="metric-label">Emergency contacts</span><strong>{{ nav_contact_count }}<small> / 10</small></strong><a href="{{ url_for('contacts.list_contacts') }}">Manage contacts <i class="fa-solid fa-arrow-right"></i></a></article></div>
+    <div class="col-6 col-xl-3"><article class="metric-card"><span class="metric-icon red"><i class="fa-solid fa-bell"></i></span><span class="metric-label">SOS alerts</span><strong>{{ alert_count }}</strong><span class="metric-foot">All time</span></article></div>
+    <div class="col-6 col-xl-3"><article class="metric-card"><span class="metric-icon green"><i class="fa-solid fa-location-dot"></i></span><span class="metric-label">GPS status</span><strong class="metric-word">On request</strong><span class="metric-foot">Only shared when you send an alert</span></article></div>
+    <div class="col-6 col-xl-3"><article class="metric-card"><span class="metric-icon amber"><i class="fa-regular fa-clock"></i></span><span class="metric-label">Last alert</span><strong class="metric-word">{{ last_alert.alert_time|localtime if last_alert else 'No alerts' }}</strong><span class="metric-foot">{{ last_alert.status|capitalize if last_alert else 'You are all caught up' }}</span></article></div>
+  </div>
+  <div class="row g-4 mt-1">
+    <div class="col-12">
+      <article class="panel-card activity-chart-card">
+        <div class="panel-heading"><div><p class="eyebrow">LAST 7 DAYS</p><h2>Alert activity</h2></div></div>
+        <div class="activity-chart-wrap"><canvas id="alertActivityChart" data-labels='{{ activity_labels|tojson }}' data-values='{{ activity_values|tojson }}' aria-label="SOS alerts created per day over the last seven days" role="img"></canvas></div>
+      </article>
+    </div>
+    <div class="col-lg-7">
+      <article class="panel-card h-100">
+        <div class="panel-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h2>Recent alert history</h2></div><a href="{{ url_for('alerts.history') }}">View all <i class="fa-solid fa-arrow-right ms-1"></i></a></div>
+        {% if recent_alerts %}
+          <div class="table-responsive"><table class="table app-table align-middle"><thead><tr><th>Alert</th><th>Location</th><th>Date</th><th>Status</th></tr></thead><tbody>
+          {% for alert in recent_alerts %}<tr><td>#{{ alert.id }}</td><td class="location-cell">{{ alert.location_address[:48] }}{% if alert.location_address|length > 48 %}…{% endif %}</td><td>{{ alert.alert_time|localtime }}</td><td><span class="status-badge status-{{ alert.status }}">{{ alert.status|capitalize }}</span></td></tr>{% endfor %}
+          </tbody></table></div>
+        {% else %}
+          <div class="empty-state"><span class="empty-icon"><i class="fa-solid fa-heart"></i></span><h3>No alerts yet</h3><p>Your alert history will appear here whenever you send an SOS.</p></div>
+        {% endif %}
+      </article>
+    </div>
+    <div class="col-lg-5">
+      <article class="panel-card h-100 location-map-card">
+        <div class="panel-heading"><div><p class="eyebrow">LOCATION SHARING</p><h2>Last known alert location</h2></div></div>
+        {% if last_alert and last_alert.latitude is not none and last_alert.longitude is not none %}
+          <div id="locationMap" class="location-map" data-lat="{{ last_alert.latitude }}" data-lng="{{ last_alert.longitude }}"></div>
+          <p class="map-address"><i class="fa-solid fa-location-dot me-2"></i>{{ last_alert.location_address }}</p>
+          <a class="map-link" target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/?mlat={{ last_alert.latitude }}&mlon={{ last_alert.longitude }}#map=16/{{ last_alert.latitude }}/{{ last_alert.longitude }}">Open in OpenStreetMap <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i></a>
+        {% else %}
+          <div class="map-placeholder"><span><i class="fa-solid fa-map-location-dot"></i></span><p>A map will appear here after you send an alert with GPS enabled.</p></div>
+        {% endif %}
+      </article>
+    </div>
+  </div>
+  <section class="dashboard-sos-strip mt-4">
+    <div><span class="strip-icon"><i class="fa-solid fa-shield-heart"></i></span><div><strong>Need help right now?</strong><span>Alert your trusted contacts with one tap.</span></div></div>
+    <button class="btn btn-danger rounded-pill px-4" id="sosButton" type="button"><i class="fa-solid fa-bell me-2"></i>Activate SOS</button>
+  </section>
+</section>
+{% endblock %}

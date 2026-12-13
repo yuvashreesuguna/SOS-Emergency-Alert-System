@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Emergency Contacts | SOS.SAFE{% endblock %}
+{% block content %}
+<section class="dashboard-section container">
+  <div class="page-heading"><p class="eyebrow">YOUR TRUSTED NETWORK</p><h1>Emergency contacts</h1><p>Contacts are notified in priority order when you send an SOS.</p></div>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <article class="panel-card">
+        <div class="panel-heading"><div><p class="eyebrow">YOUR PEOPLE</p><h2>Saved contacts <span class="heading-count">{{ contacts|length }}/10</span></h2></div></div>
+        {% if contacts %}
+          <div class="contact-list">
+          {% for contact in contacts %}
+            <div class="contact-row">
+              <span class="contact-avatar">{{ contact.contact_name[:1]|upper }}</span>
+              <div class="contact-info"><strong>{{ contact.contact_name }}</strong><span>{{ contact.relationship }} · {{ contact.phone }}</span>{% if contact.email %}<small>{{ contact.email }}</small>{% endif %}</div>
+              <span class="priority-badge">#{{ contact.priority }}</span>
+              <a class="icon-action" href="{{ url_for('contacts.edit_contact', contact_id=contact.id) }}" aria-label="Edit {{ contact.contact_name }}"><i class="fa-regular fa-pen-to-square"></i></a>
+              <form method="post" action="{{ url_for('contacts.delete_contact', contact_id=contact.id) }}" onsubmit="return confirm('Remove this emergency contact?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="icon-action danger-action" type="submit" aria-label="Delete {{ contact.contact_name }}"><i class="fa-regular fa-trash-can"></i></button>
+              </form>
+            </div>
+          {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state"><span class="empty-icon"><i class="fa-solid fa-address-book"></i></span><h3>Your network starts here</h3><p>Add trusted people who should know when you need help.</p></div>
+        {% endif %}
+      </article>
+    </div>
+    <div class="col-lg-5">
+      <article class="panel-card contact-form-card">
+        <div class="panel-heading"><div><p class="eyebrow">{{ 'UPDATE DETAILS' if editing else 'ADD SOMEONE YOU TRUST' }}</p><h2>{{ 'Edit contact' if editing else 'Add a contact' }}</h2></div></div>
+        {% if contacts|length >= 10 and not editing %}<div class="limit-notice"><i class="fa-solid fa-circle-info me-2"></i>You have reached the 10-contact limit.</div>{% else %}
+        <form method="post" action="{{ url_for('contacts.edit_contact', contact_id=editing) if editing else url_for('contacts.add_contact') }}" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-3">{{ form.contact_name.label(class="form-label") }}{{ form.contact_name(class="form-control", placeholder="e.g. Alex Morgan") }}{% for error in form.contact_name.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+          <div class="mb-3">{{ form.relationship.label(class="form-label") }}{{ form.relationship(class="form-control", placeholder="e.g. Partner, friend") }}{% for error in form.relationship.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+          <div class="mb-3">{{ form.phone.label(class="form-label") }}{{ form.phone(class="form-control", placeholder="+14155552671") }}{% for error in form.phone.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+          <div class="mb-3">{{ form.email.label(class="form-label") }}{{ form.email(class="form-control", placeholder="alex@example.com") }}{% for error in form.email.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+          <div class="mb-4">{{ form.priority.label(class="form-label") }}{{ form.priority(class="form-select") }}{% for error in form.priority.errors %}<div class="field-error">{{ error }}</div>{% endfor %}<div class="form-text">1 is contacted first.</div></div>
+          <button class="btn btn-primary w-100" type="submit">{{ 'Save changes' if editing else 'Add emergency contact' }}</button>
+          {% if editing %}<a class="btn btn-link w-100 mt-2" href="{{ url_for('contacts.list_contacts') }}">Cancel editing</a>{% endif %}
+        </form>{% endif %}
+      </article>
+      <div class="privacy-note mt-3"><i class="fa-solid fa-lock me-2"></i>Your contact details are private and only used for your emergency alerts.</div>
+    </div>
+  </div>
+</section>
+{% endblock %}

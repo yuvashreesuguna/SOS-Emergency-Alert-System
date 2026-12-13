@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}SOS Emergency System | Your safety, our priority{% endblock %}
+{% block content %}
+<section class="hero-section">
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="live-pill"><span class="live-dot"></span> PERSONAL SAFETY, ONE TAP AWAY</div>
+        <h1>YOUR SAFETY,<br><span>OUR PRIORITY.</span></h1>
+        <p class="hero-subtitle">One touch can save your life.</p>
+        <p class="hero-description">Reach the people who care about you most. A single alert shares your location and sends a message to your trusted emergency contacts.</p>
+        {% if current_user.is_authenticated %}
+          <a class="btn btn-outline-light hero-secondary" href="{{ url_for('main.dashboard') }}">View my dashboard <i class="fa-solid fa-arrow-right ms-2"></i></a>
+        {% else %}
+          <div class="d-flex flex-wrap gap-3 align-items-center">
+            <a class="btn btn-primary hero-secondary" href="{{ url_for('auth.register') }}">Set up your safety network <i class="fa-solid fa-arrow-right ms-2"></i></a>
+            <span class="hero-note"><i class="fa-solid fa-shield-halved me-1"></i> Private by design</span>
+          </div>
+        {% endif %}
+      </div>
+      <div class="sos-stage">
+        <div class="stage-orbit orbit-one"></div>
+        <div class="stage-orbit orbit-two"></div>
+        <div class="stage-glow"></div>
+        {% if current_user.is_authenticated %}
+          <button type="button" class="sos-button" id="sosButton" aria-label="Start emergency SOS alert">
+            <span class="sos-button-inner"><i class="fa-solid fa-bell"></i><strong>SOS</strong><small>PRESS FOR HELP</small></span>
+          </button>
+        {% else %}
+          <a class="sos-button sos-link" href="{{ url_for('auth.login') }}" aria-label="Sign in to use emergency SOS">
+            <span class="sos-button-inner"><i class="fa-solid fa-bell"></i><strong>SOS</strong><small>SIGN IN TO ACTIVATE</small></span>
+          </a>
+        {% endif %}
+        <div class="stage-caption"><span class="status-pulse"></span><span id="emergencyStatus">Emergency system ready</span></div>
+        <div class="stage-caption location-caption"><i class="fa-solid fa-location-dot"></i><span id="locationStatus">GPS location is requested only when you send an alert</span></div>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><span class="stat-icon"><i class="fa-solid fa-user-shield"></i></span><div><strong>{{ nav_contact_count if current_user.is_authenticated else 'Your people' }}</strong><span>Trusted contacts</span></div></div>
+      <div class="hero-stat"><span class="stat-icon"><i class="fa-solid fa-location-crosshairs"></i></span><div><strong>GPS enabled</strong><span>When you choose to alert</span></div></div>
+      <div class="hero-stat"><span class="stat-icon"><i class="fa-solid fa-message"></i></span><div><strong>SMS alerts</strong><span>To your chosen network</span></div></div>
+    </div>
+  </div>
+</section>
+<section class="how-section" id="about">
+  <div class="container">
+    <div class="section-heading text-center">
+      <p class="eyebrow">HELP, WITHOUT THE HASSLE</p>
+      <h2>A little more peace of mind.</h2>
+      <p>Set up your network once. Your safety plan is then ready whenever you need it.</p>
+    </div>
+    <div class="row g-3 g-lg-4 mt-3">
+      <div class="col-md-4"><article class="feature-card"><span class="feature-number">01</span><div class="feature-icon"><i class="fa-solid fa-address-book"></i></div><h3>Choose your people</h3><p>Add up to ten trusted contacts and set the order they should be notified.</p></article></div>
+      <div class="col-md-4"><article class="feature-card"><span class="feature-number">02</span><div class="feature-icon"><i class="fa-solid fa-location-dot"></i></div><h3>Share your location</h3><p>Your current location is requested only when you activate an alert. GPS is optional.</p></article></div>
+      <div class="col-md-4"><article class="feature-card"><span class="feature-number">03</span><div class="feature-icon"><i class="fa-solid fa-paper-plane"></i></div><h3>Reach your network</h3><p>Your contacts receive a clear emergency SMS with your location and a map link.</p></article></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

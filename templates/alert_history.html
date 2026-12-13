@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Alert History | SOS.SAFE{% endblock %}
+{% block content %}
+<section class="dashboard-section container">
+  <div class="page-heading"><p class="eyebrow">YOUR SAFETY LOG</p><h1>Alert history</h1><p>A private record of the emergency alerts sent from your account.</p></div>
+  <article class="panel-card">
+    {% if alerts %}
+      <div class="table-responsive"><table class="table app-table history-table align-middle">
+        <thead><tr><th>Alert ID</th><th>Date &amp; time</th><th>Location</th><th>Coordinates</th><th>Status</th><th>SMS delivery</th></tr></thead>
+        <tbody>
+        {% for alert in alerts %}
+          <tr>
+            <td><span class="alert-id">#{{ alert.id }}</span></td>
+            <td>{{ alert.alert_time|localtime }}</td>
+            <td class="location-cell">{{ alert.location_address }}</td>
+            <td>{% if alert.latitude is not none and alert.longitude is not none %}<a class="coordinate-link" target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/?mlat={{ alert.latitude }}&mlon={{ alert.longitude }}#map=16/{{ alert.latitude }}/{{ alert.longitude }}">{{ "%.5f"|format(alert.latitude) }}, {{ "%.5f"|format(alert.longitude) }} <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i></a>{% else %}<span class="text-secondary">Unavailable</span>{% endif %}</td>
+            <td><span class="status-badge status-{{ alert.status }}">{{ alert.status|capitalize }}</span></td>
+            <td>{% if alert.sms_logs %}{% for log in alert.sms_logs %}<span class="sms-log-line"><span class="sms-dot sms-{{ log.delivery_status }}"></span>{{ log.phone }} · {{ log.delivery_status|capitalize }}</span>{% endfor %}{% else %}<span class="text-secondary">No contacts notified</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}
+      <div class="empty-state"><span class="empty-icon"><i class="fa-solid fa-clock-rotate-left"></i></span><h3>No alerts to show</h3><p>When you send an SOS, the details and SMS delivery results will appear here.</p><a class="btn btn-outline-light rounded-pill mt-2" href="{{ url_for('main.dashboard') }}">Back to dashboard</a></div>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

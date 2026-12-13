@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} | SOS.SAFE{% endblock %}
+{% block content %}
+<section class="auth-section container text-center">
+  <div class="auth-card error-card"><div class="auth-icon"><i class="fa-solid fa-circle-exclamation"></i></div><p class="eyebrow">OOPS</p><h1>{{ code }}</h1><p class="auth-subtitle">{{ message }}</p><a class="btn btn-primary rounded-pill px-4 mt-3" href="{{ url_for('main.index') }}">Return home</a></div>
+</section>
+{% endblock %}
